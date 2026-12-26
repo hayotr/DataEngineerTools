@@ -18,8 +18,9 @@ class LemondeSpider(scrapy.Spider):
             yield Request(link, callback=self.parse_category)
 
     def parse_category(self, response):
-        for article in response.css(".river")[0].css(".teaser"):
-            title = self.clean_spaces(article.css("h3::text").extract_first())
+        # certaines pages n'ont pas de bloc .river, dans ce cas la boucle est vide
+        for article in response.css(".river")[:1].css(".teaser"):
+            title = article.css("h3::text").extract_first()
             image = article.css("img::attr(data-src)").extract_first()
             description = article.css("p::text").extract_first()
             yield ArticleItem(
@@ -27,7 +28,3 @@ class LemondeSpider(scrapy.Spider):
                 image=image,
                 description=description
             )
-
-    def clean_spaces(self, string):
-        if string:
-            return " ".join(string.split())
